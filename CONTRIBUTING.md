@@ -15,3 +15,13 @@ On systems without make, run `uv sync --locked --extra dev` and
 
 Keep format changes covered by synthetic fixtures in `tests/fixtures`.
 Do not commit live Reddit responses.
+
+## Publish a release
+
+Update the version in `pyproject.toml`, run `uv lock`, and merge the
+tested release changes into main. The project maintainer must configure
+a [PyPI trusted publisher](https://docs.pypi.org/trusted-publishers/adding-a-publisher/)
+for `NFeruch/reddit2text`, workflow `publish.yml`, environment `pypi`.
+Then run the **Publish to PyPI** workflow from the Actions tab on main.
+The publish job receives an ephemeral credential only after the build
+and offline checks pass. No PyPI token is stored in the repository.
