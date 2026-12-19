@@ -14,6 +14,7 @@ class PostData(TypedDict):
     upvotes: int
     selftext: str
     num_comments: int
+    created_at: str
 
 
 class CommentDict(TypedDict):
@@ -26,6 +27,7 @@ class CommentDict(TypedDict):
     score: int
     body: str
     replies: list["CommentDict"]
+    created_at: str
 
 
 class ThreadJson(TypedDict):
@@ -43,3 +45,4 @@ class Comment:
     author: str
     score: int
     body: str
+    created_at: str

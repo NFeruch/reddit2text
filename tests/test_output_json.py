@@ -141,6 +141,23 @@ class TestJsonCommentsContent:
         assert deleted_comment["score"] == -1
 
 
+class TestJsonTimestamps:
+    def test_post_and_nested_comment_creation_times(
+        self, r2t_json: Reddit2Text, fake_submission: Any
+    ) -> None:
+        with patch.object(r2t_json, "_praw_reddit") as mock_reddit:
+            mock_reddit.submission.return_value = fake_submission
+            out = r2t_json.textualize_post(
+                "https://reddit.com/r/fake/comments/abc123/"
+            )
+        data = json.loads(out)
+        assert data["post"]["created_at"] == "2024-05-28T08:00:00+00:00"
+        first, deleted = data["comments"]
+        assert first["created_at"] == "2024-05-28T08:15:00+00:00"
+        assert first["replies"][0]["created_at"] == "2024-05-28T08:30:00+00:00"
+        assert deleted["created_at"] == "2024-05-29T00:00:00+00:00"
+
+
 class TestJsonCommentDepth:
     """max_comment_depth for JSON."""
 
@@ -184,6 +201,7 @@ class TestJsonEdgeCases:
             )
         data = json.loads(out)
         assert data["post"]["title"] == "Title only"
+        assert data["post"]["created_at"] == "2024-05-28T08:00:00+00:00"
         assert data["post"]["selftext"] == ""
         assert data["post"]["num_comments"] == 0
         assert data["comments"] == []

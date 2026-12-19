@@ -38,6 +38,7 @@ def nested_json(post: PostData, comments: Iterable[Comment]) -> str:
             "author": c.author,
             "score": c.score,
             "body": c.body,
+            "created_at": c.created_at,
             "replies": [],
         }
         levels[-1].append(node)

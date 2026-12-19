@@ -4,18 +4,21 @@
     "author": "test_user",
     "upvotes": 42,
     "selftext": "This is the post body.",
-    "num_comments": 2
+    "num_comments": 2,
+    "created_at": "2024-05-28T08:00:00+00:00"
   },
   "comments": [
     {
       "author": "commenter_one",
       "score": 10,
       "body": "First top-level comment.",
+      "created_at": "2024-05-28T08:15:00+00:00",
       "replies": [
         {
           "author": "commenter_two",
           "score": 2,
           "body": "A reply to the first comment.",
+          "created_at": "2024-05-28T08:30:00+00:00",
           "replies": []
         }
       ]
@@ -24,6 +27,7 @@
       "author": "[deleted]",
       "score": -1,
       "body": "Deleted user comment.",
+      "created_at": "2024-05-29T00:00:00+00:00",
       "replies": []
     }
   ]

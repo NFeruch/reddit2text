@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,7 @@ class FakeComment:
         author: Any,
         body: str,
         score: int,
+        created_utc: float,
         replies: list["FakeComment"],
         parent: Any,
     ) -> None:
@@ -40,6 +42,7 @@ class FakeComment:
         self.author = author
         self.body = body
         self.score = score
+        self.created_utc = created_utc
         self.replies = replies
         self._parent = parent
 
@@ -58,6 +61,7 @@ class FakeSubmission:
         score: int,
         selftext: str,
         num_comments: int,
+        created_utc: float,
         comments: list[FakeComment],
         submission_id: str = "post",
     ) -> None:
@@ -67,6 +71,7 @@ class FakeSubmission:
         self.score = score
         self.selftext = selftext
         self.num_comments = num_comments
+        self.created_utc = created_utc
         self._comments = comments
 
     @property
@@ -87,6 +92,7 @@ def _comments_from_fixture(
             author=_make_author(c["author"]),
             body=c["body"],
             score=c["score"],
+            created_utc=datetime.fromisoformat(c["created_at"]).timestamp(),
             replies=[],
             parent=parent,
         )
@@ -129,6 +135,7 @@ def fake_submission_from_fixture(data: ThreadJson) -> FakeSubmission:
         score=post["upvotes"],
         selftext=post["selftext"],
         num_comments=post["num_comments"],
+        created_utc=datetime.fromisoformat(post["created_at"]).timestamp(),
         comments=_comments_from_fixture(data["comments"], post_stub),
         submission_id="post",
     )

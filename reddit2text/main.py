@@ -3,6 +3,7 @@
 import os
 import re
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, get_args, overload
 
@@ -35,6 +36,7 @@ def _comments(thread: Submission, limit: int | None) -> Iterator[Comment]:
             item.author.name if item.author else "[deleted]",
             item.score,
             _NEWLINES.sub(" ", item.body),
+            datetime.fromtimestamp(item.created_utc, UTC).isoformat(),
         )
         if limit is None or limit == -1 or depth < limit:
             stack.extend(
@@ -122,6 +124,9 @@ class Reddit2Text:
             "upvotes": thread.score,
             "selftext": _NEWLINES.sub(" ", thread.selftext),
             "num_comments": thread.num_comments,
+            "created_at": datetime.fromtimestamp(
+                thread.created_utc, UTC
+            ).isoformat(),
         }
         self.post_data = post
         comments = _comments(thread, self.max_comment_depth)

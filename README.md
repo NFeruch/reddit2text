@@ -46,6 +46,10 @@ alone does not confirm access. Use only URLs covered by your approval.
 | csv | CSV string with depth, author, score and body. The post is at depth zero. |
 | csv_relational | Posts CSV string. Set save_output_to to also obtain the comments file. |
 
+Starting with 0.1.1, JSON posts and comments include a `created_at` field
+with their original creation time as an ISO 8601 UTC string (for example,
+`2024-05-28T08:15:00+00:00`). Text and CSV formats are unchanged.
+
 `max_comment_depth=0` skips comment expansion. A value of 1 includes
 top-level comments. The default (`None`) and -1 include all available
 levels. Positive limits restrict output depth. PRAW can still make many
