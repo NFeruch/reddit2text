@@ -13,10 +13,11 @@ before fetching, storing, sharing, or processing content. Registering an
 grant other users access. Reddit has announced the end of remaining public
 API access in March 2027. Commercial use requires separate written approval.
 
-These examples describe the repository version. The older PyPI 0.0.9
-release predates the additional formats. From a checkout using Python
-3.11 or newer, install into your virtual environment with
-`python -m pip install .`. For development, see [CONTRIBUTING.md](CONTRIBUTING.md).
+These examples require version 0.1.0 or newer and Python 3.11 or newer.
+Install with `python -m pip install --upgrade reddit2text` once the release
+is available on [PyPI](https://pypi.org/project/reddit2text/), or install
+from this checkout using `python -m pip install .`. For development, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 Use your own approved app. Set `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`,
 and `REDDIT_USER_AGENT` in the environment or a private `.env` in the
