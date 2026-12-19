@@ -26,7 +26,9 @@ class TestInit:
     def test_raises_when_credentials_missing(self) -> None:
         with patch.dict(os.environ, {}, clear=True):
             with patch("reddit2text.main.os.getenv", return_value=None):
-                with pytest.raises(ValueError, match="client_id|Please provide"):
+                with pytest.raises(
+                    ValueError, match="client_id|Please provide"
+                ):
                     Reddit2Text()
 
     def test_raises_when_only_some_credentials_given(self) -> None:
@@ -77,7 +79,9 @@ class TestMultiUrl:
     ) -> None:
         with patch.object(r2t, "_praw_reddit") as mock_reddit:
             mock_reddit.submission.return_value = fake_submission
-            out = r2t.textualize_post("https://reddit.com/r/fake/comments/abc123/")
+            out = r2t.textualize_post(
+                "https://reddit.com/r/fake/comments/abc123/"
+            )
         assert isinstance(out, str)
         assert "Sample post title" in out
 
@@ -120,5 +124,7 @@ class TestSaveOutputTo:
         r2t.save_output_to = str(tmp_path / "out.txt")
         with patch.object(r2t, "_praw_reddit") as mock_reddit:
             mock_reddit.submission.return_value = fake_submission
-            out = r2t.textualize_post("https://reddit.com/r/fake/comments/abc123/")
+            out = r2t.textualize_post(
+                "https://reddit.com/r/fake/comments/abc123/"
+            )
         assert isinstance(out, str)
