@@ -1,119 +1,76 @@
-# Reddit2Text
+# reddit2text
 
-`reddit2text` is *the* Python library designed to effortlessly **transform any Reddit thread into clean, readable text data**.
+Convert a Reddit discussion into readable text, nested JSON, or CSV.
+The library runs locally and uses PRAW for read-only requests. It does
+not provide shared credentials or a hosted service.
 
-Perfect for *prompting to an LLM, performing NLP/data analysis, or simply archiving for offline use*, `reddit2text` offers a straightforward interface to access and convert content from Reddit.
+## Access and installation
 
-## Table of Contents
-- [Installation](#installation)
-- [Quickstart](#quickstart)
-  - [Example Code](#example)
-  - [Example Output](#output)
-- [Extra Settings](#configs)
-- [Current Features](#features)
-- [Planned Features](#planned)
-- [Contributions](#contributions)
-- [License](#license)
+Reddit requires explicit approval for external API use. Check the
+[Responsible Builder Policy](https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy)
+before fetching, storing, sharing, or processing content. Registering an
+[existing app](https://developers.reddit.com/app-registration) does not
+grant other users access. Reddit has announced the end of remaining public
+API access in March 2027. Commercial use requires separate written approval.
 
-<a id="installation"></a>
+These examples describe the repository version. The older PyPI 0.0.9
+release predates the additional formats. From a checkout using Python
+3.11 or newer, install into your virtual environment with
+`python -m pip install .`. For development, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Installation
-Easy install using pip
-```sh
-pip3 install reddit2text
-```
+Use your own approved app. Set `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`,
+and `REDDIT_USER_AGENT` in the environment or a private `.env` in the
+working directory. See [.env.example](.env.example). Use a descriptive
+user agent such as `script:your-tool:1.0 (by /u/your_username)`.
+Explicit constructor arguments take precedence over environment variables,
+which take precedence over the file. Never share your client secret.
 
-**Developing from source:** clone the repo and run `make` — see [CONTRIBUTING.md](CONTRIBUTING.md).
+## Convert a thread
 
-<a id="quickstart"></a>
-
-## Quickstart
-**First**, you need to create a Reddit app to get your **client_id** and **client_secret**, in order to access the Reddit API.
-> Here's a [visual step-by-step guide I created](https://scribehow.com/shared/Create_your_Reddit_API_app__sanm5Eo2Q_iudzfhFZLKJg) to do this! Alternatively, you can look at [Reddit's API documentation](https://www.reddit.com/wiki/api).
-
-
-**Then**, add your credentials. When using env vars: copy `.env.example` to `.env` and fill in your Reddit app values:
-```sh
-cp .env.example .env
-```
-
-The user agent can be anything you like, but we recommend following this convention according to Reddit's guidelines: `'<app type>:<app name>:<version> (by <your username>)'`
-
-<a id="example"></a>
-
-***This is enough to get started:***
 ```python
 from reddit2text import Reddit2Text
 
-r2t = Reddit2Text(
-    # replace with your actual creds
-    client_id='123abc',
-    client_secret='123abc',
-    user_agent='script:my_app:v1.0 (by u/reddit2text)'
-)
-
-URL = 'https://www.reddit.com/r/AskReddit/comments/1by3p2o/whats_the_stupidest_animal_and_how_has_it/'
-
-output = r2t.textualize_post(URL)
-print(output)
+url = "https://www.reddit.com/r/Python/comments/1bxmsxd/"
+client = Reddit2Text(format="txt", max_comment_depth=2)
+print(client.textualize_post(url))
 ```
 
-<a id="output"></a>
+The first fetch authenticates with Reddit. A successful client constructor
+alone does not confirm access. Use only URLs covered by your approval.
 
-Here is an example (truncated) output from the above code!
-https://pastebin.com/niQTGbys
+| format | Return value for one URL |
+| --- | --- |
+| txt (default) | Post followed by indented comments with authors and scores |
+| json | JSON string containing the post and nested replies |
+| csv | CSV string with depth, author, score and body. The post is at depth zero. |
+| csv_relational | Posts CSV string. Set save_output_to to also obtain the comments file. |
 
-<a id="configs"></a>
+`max_comment_depth=0` skips comment expansion. A value of 1 includes
+top-level comments. The default (`None`) and -1 include all available
+levels. Positive limits restrict output depth. PRAW can still make many
+requests to expand a large thread. Set `comment_delim` to change the text
+indentation marker (default `|`).
 
-## Extra Configuration
-- **max_comment_depth**, `Optional[str]`:
-  - Maximum depth of comments to output. Includes the top-most comment. Defaults to `None` or `-1` to include all.
-- **comment_delim**, `Optional[str]`:
-  - String/character used to indent comments according to their nesting level. Defaults to `|` to mimic reddit.
+Pass a list of URLs to process them in order. One URL returns a string,
+even in a one-item list. Zero or multiple URLs return a list of strings.
+
+## Save results
 
 ```python
-r2t = Reddit2Text(
-    # credentials ...
-    max_comment_depth=3,  # all comment chains will be limited to a max of 3 replies
-    comment_delim='#'  # each comment level will be preceded by multiples of this string
-)
+client = Reddit2Text(format="csv_relational", save_output_to="thread.csv")
+posts_csv = client.textualize_post(url)
 ```
 
-<a id="features"></a>
+This writes `thread_posts.csv` and `thread_comments.csv`. Join on
+`post_id`. A comment's `parent_id` points to its parent comment or,
+for a top-level comment, the post. Other formats write one UTF-8 file
+at the specified path. Existing files are replaced. Multiple URLs with
+one output path raise ValueError before fetching. Use one path per URL.
 
-## Current Features
-- Convert any Reddit thread (the post + all its comments) into structured text.
-- Include all comments, with the ability to specify the maximum comment depth.
-- Configure a custom comment delimiter, for visual separation of nested comments.
-
-> **Have a Feature Idea?**
->
-> Simply [*open an issue on github*](https://github.com/NFeruch/reddit2text/issues/new) and tell me what should be added to the next release!
-
-<a id="planned"></a>
-
-## Planned Features
-- Comprehensive Formatting/Saving
-  - Being able to save to a file location as .txt, .csv, .json, or to your clipboard!
-- Filtering/Sorting
-  - Filter/sort comments based on upvotes, author name, body content, number of replies, etc. Also add in the ability to get the Top N comments.
-- Extra data fields
-  - Access extra information for each post/comment, like whether it's NFSW or not and when it was created
-- Image/video support
-  - Enable mining of not just text threads, but also image and video posts
-- CLI output
-  - Add a progress bar to the terminal for threads with a large amount of comments
-- Anonymize usernames
-  - Give the ability to obfuscate usernames, while still preserving their uniqueness across all comments
-- Iterate across many posts at once
-  - Given a subreddit as the input and the sorting method (hot, top, new, etc.), loop over multiple posts at once and textualize them
-
-<a id="contributions"></a>
-
-## Contributions
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and how to run linting before submitting a PR.
-
-<a id="license"></a>
+Treat exported text as untrusted input. Import CSV columns as text in
+spreadsheet software to avoid interpreting user content as formulas.
 
 ## License
-reddit2text is released under the Apache License 2.0. See the LICENSE file for more details.
+
+[Apache License 2.0](LICENSE) covers the code. Reddit content is subject
+to separate rights and terms.
