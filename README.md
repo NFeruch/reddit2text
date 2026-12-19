@@ -14,9 +14,9 @@ grant other users access. Reddit has announced the end of remaining public
 API access in March 2027. Commercial use requires separate written approval.
 
 These examples require version 0.1.0 or newer and Python 3.11 or newer.
-Install with `python -m pip install --upgrade reddit2text` once the release
-is available on [PyPI](https://pypi.org/project/reddit2text/), or install
-from this checkout using `python -m pip install .`. For development, see
+Install from [PyPI](https://pypi.org/project/reddit2text/) with
+`python -m pip install --upgrade reddit2text`, or install from this checkout
+using `python -m pip install .`. For development, see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Use your own approved app. Set `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`,
