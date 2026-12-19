@@ -146,7 +146,11 @@ class TestArchivedPostCsvRelational:
         assert len(rows) == 2
         assert rows[1][0]  # post_id present
         # Two files written
-        base = r2t_integration.save_output_to.rsplit(".", 1)[0] if "." in r2t_integration.save_output_to else r2t_integration.save_output_to
+        base = (
+            r2t_integration.save_output_to.rsplit(".", 1)[0]
+            if "." in r2t_integration.save_output_to
+            else r2t_integration.save_output_to
+        )
         posts_path = f"{base}_posts.csv"
         comments_path = f"{base}_comments.csv"
         assert Path(posts_path).exists()
