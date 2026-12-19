@@ -21,7 +21,15 @@ def r2t():
 
 
 class TestInit:
-    """Constructor and credentials."""
+    @pytest.fixture(autouse=True)
+    def isolate_credentials(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        for key in (
+            "REDDIT_CLIENT_ID",
+            "REDDIT_CLIENT_SECRET",
+            "REDDIT_USER_AGENT",
+        ):
+            monkeypatch.delenv(key, raising=False)
 
     def test_raises_when_credentials_missing(self) -> None:
         with patch.dict(os.environ, {}, clear=True):
