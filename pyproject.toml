@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reddit2text"
-version = "0.1.0"
+version = "0.1.1"
 description = "Convert Reddit posts to text"
 readme = "README.md"
 license = "Apache-2.0"
 authors = [
-    { name = "Nicholas Hansen-Feruch", email = "nicholas.feruch@gmail.com" },
+    { name = "Nicholas Hansen-Feruch", email = "nickferuch@gmail.com" },
 ]
 keywords = [
     "python", "reddit", "text conversion", "reddit api", "praw",
