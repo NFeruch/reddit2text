@@ -8,7 +8,8 @@ from requests import Response, Session
 from reddit2text import Reddit2Text
 
 
-def test_read_only_oauth_and_thread(monkeypatch):
+@pytest.mark.parametrize("output_format", ["txt", "json"])
+def test_read_only_oauth_and_thread(monkeypatch, output_format):
     """Exercise PRAW itself. No request may leave the test process."""
     calls = []
 
@@ -38,6 +39,7 @@ def test_read_only_oauth_and_thread(monkeypatch):
                 score=1,
                 num_comments=0,
                 author="tester",
+                created_utc=1704067200.0,
             )
             payload = [
                 {
@@ -55,11 +57,17 @@ def test_read_only_oauth_and_thread(monkeypatch):
         return response
 
     monkeypatch.setattr(Session, "send", send)
-    client = Reddit2Text("id", "secret", "test-agent")
+    client = Reddit2Text("id", "secret", "test-agent", format=output_format)
     assert client._praw_reddit.read_only
-    assert "Title: Synthetic" in client.textualize_post(
+    output = client.textualize_post(
         "https://www.reddit.com/r/test/comments/abc123/"
     )
+    if output_format == "json":
+        post = json.loads(output)["post"]
+        assert post["title"] == "Synthetic"
+        assert post["created_at"] == "2024-01-01T00:00:00+00:00"
+    else:
+        assert "Title: Synthetic" in output
     assert calls == ["POST", "GET"]
 
 
