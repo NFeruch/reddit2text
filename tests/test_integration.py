@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 
 import pytest
+from dotenv import load_dotenv
 
 from reddit2text.main import Reddit2Text
 
@@ -42,6 +43,7 @@ def _has_credentials() -> bool:
 @pytest.fixture(scope="module")
 def r2t_integration():
     """Reddit2Text with env credentials; skip if not configured."""
+    load_dotenv(".env")
     if not _has_credentials():
         pytest.skip("Reddit API credentials not set (REDDIT_CLIENT_ID, etc.)")
     return Reddit2Text()

@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import List, TypedDict
+from dataclasses import dataclass
+from typing import TypedDict
 
 
 class PostData(TypedDict):
@@ -24,11 +25,21 @@ class CommentDict(TypedDict):
     author: str
     score: int
     body: str
-    replies: List["CommentDict"]
+    replies: list["CommentDict"]
 
 
 class ThreadJson(TypedDict):
     """Full JSON output for a single thread (post + nested comments)."""
 
     post: PostData
-    comments: List[CommentDict]
+    comments: list[CommentDict]
+
+
+@dataclass(frozen=True, slots=True)
+class Comment:
+    id: str
+    parent_id: str
+    depth: int
+    author: str
+    score: int
+    body: str
